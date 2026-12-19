@@ -5,7 +5,9 @@ from config.settings import settings
 from core.container import Container
 from core.logger import configure_logger
 
+from api import address
 from api.health import health_blueprint
+from api.locate import locate_blueprint
 
 
 def create_app() -> Flask:
@@ -24,6 +26,12 @@ def create_app() -> Flask:
 
     app.register_blueprint(
         health_blueprint
+    )
+    app.register_blueprint(
+        address.address_blueprint
+    )
+    app.register_blueprint(
+        locate_blueprint
     )
 
     return app

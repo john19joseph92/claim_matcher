@@ -2,6 +2,7 @@ from repositories.address_repository import AddressRepository
 
 from domain.models import (
     Address,
+    AddressMatch,
     AddressSuggestion,
 )
 
@@ -63,6 +64,23 @@ class AddressService:
 
         return self._repository.find_exact(
             address
+        )
+
+    def search_exact(
+        self,
+        address: str,
+    ) -> AddressMatch | None:
+        exact = self.get_exact_address(address)
+        if exact is None:
+            return None
+
+        return AddressMatch(
+            address_id=exact.address_id,
+            input=address,
+            matched=exact.full_address,
+            confidence=1.0,
+            latitude=exact.latitude,
+            longitude=exact.longitude,
         )
 
     def address_exists(

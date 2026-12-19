@@ -20,3 +20,15 @@ class AddressSuggestion:
 
     address_id: int
     full_address: str
+
+
+@dataclass(slots=True, frozen=True)
+class AddressMatch:
+    """Confirmed exact address match."""
+
+    address_id: int
+    input: str
+    matched: str
+    confidence: float
+    latitude: float
+    longitude: float
