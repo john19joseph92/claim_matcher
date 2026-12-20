@@ -100,6 +100,19 @@ def clean_text(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+# -----------------------------
+# Keep Auckland addresses only
+# -----------------------------
+
+def filter_auckland_addresses(df):
+
+    return df[
+        df["territorial_authority"]
+        .str.lower()
+        .eq("auckland")
+    ]
+
+
 
 # -----------------------------
 # Keep current addresses only
@@ -306,6 +319,10 @@ def create_search_table(conn):
 
     cursor = conn.cursor()
 
+    cursor.execute(
+        "DROP TABLE IF EXISTS address_search"
+    )
+
 
     cursor.execute(
         """
@@ -359,6 +376,10 @@ def main():
 
 
     df = clean_text(
+        df
+    )
+
+    df = filter_auckland_addresses(
         df
     )
 
