@@ -1,0 +1,61 @@
+<section class="search-panel" aria-labelledby="address-search-title">
+  <h2 id="address-search-title">Find a repairer</h2>
+  <p class="search-intro">Enter a New Zealand street address, then choose the correct match.</p>
+
+  <form (ngSubmit)="submit()" novalidate>
+    <div class="address-fields">
+      <mat-form-field appearance="outline" class="address-field">
+        <mat-label>New Zealand street address</mat-label>
+        <input
+          matInput
+          [formControl]="addressControl"
+          [matAutocomplete]="addressOptions"
+          autocomplete="street-address"
+        />
+        <mat-hint id="address-hint">Type at least 3 characters. Select a suggestion before continuing.</mat-hint>
+        <mat-autocomplete
+          #addressOptions="matAutocomplete"
+          [displayWith]="displayAddress"
+          (optionSelected)="onOptionSelected($event.option.value)"
+        >
+          @for (suggestion of suggestions(); track suggestion.id) {
+            <mat-option [value]="suggestion">{{ suggestion.address }}</mat-option>
+          }
+        </mat-autocomplete>
+        @if (addressControl.touched && addressControl.hasError('required')) {
+          <mat-error>Enter an address.</mat-error>
+        } @else if (addressControl.touched && addressControl.hasError('minlength')) {
+          <mat-error>Enter at least 3 characters.</mat-error>
+        } @else if (addressControl.touched && addressControl.hasError('maxlength')) {
+          <mat-error>Address must be 100 characters or fewer.</mat-error>
+        }
+      </mat-form-field>
+
+      @if (loading()) {
+        <p class="inline-message" role="status" aria-live="polite">
+          <mat-spinner diameter="18" aria-label="Searching addresses"></mat-spinner>
+          Searching addresses…
+        </p>
+      } @else if (hasSearched() && !suggestions().length && !errorMessage()) {
+        <p class="inline-message" role="status">No matching addresses found. Check the spelling and try again.</p>
+      }
+
+      @if (errorMessage()) {
+        <p class="inline-message error-message" role="alert">{{ errorMessage() }}</p>
+      }
+
+      @if (selectionError()) {
+        <p class="inline-message error-message" role="alert">Choose an address from the suggestions before continuing.</p>
+      }
+    </div>
+
+    <button
+      mat-flat-button
+      type="submit"
+      [disabled]="loading()"
+      (click)="onSubmitClick($event)"
+    >
+      Find repairers
+    </button>
+  </form>
+</section>

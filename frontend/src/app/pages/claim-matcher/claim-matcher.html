@@ -1,0 +1,130 @@
+<main class="page">
+  <header class="page-header">
+    <div class="brand-mark" aria-hidden="true">CM</div>
+    <div>
+      <p class="eyebrow">CLAIM MATCHER</p>
+      <h1>Find a repairer for your claim</h1>
+      <p class="page-intro">Match a New Zealand address to its service zone and recommended repairers.</p>
+    </div>
+  </header>
+
+  <app-address-search
+    (addressSelected)="locateAddress($event)"
+    (selectionCleared)="clearResult()"
+  ></app-address-search>
+
+  @if (state() === 'loading') {
+    <section class="notice loading-notice" role="status" aria-live="polite">
+      <span class="notice-icon" aria-hidden="true">…</span>
+      <div>
+        <h2>Finding your match</h2>
+        <p>Checking the address, service zone, and nearby repairers.</p>
+      </div>
+    </section>
+  } @else if (state() === 'not-found') {
+    <section class="notice warning-notice" role="status">
+      <span class="notice-icon" aria-hidden="true">!</span>
+      <div>
+        <h2>Address not found or ambiguous</h2>
+        <p>We couldn't confirm a unique address match. Try a different suggestion or refine your search.</p>
+      </div>
+    </section>
+  } @else if (state() === 'outside') {
+    <section class="notice warning-notice" role="status">
+      <span class="notice-icon" aria-hidden="true">!</span>
+      <div>
+        <h2>Outside all service zones</h2>
+        <p>This address is not covered by a current repairer service zone. No repairers can be recommended.</p>
+      </div>
+    </section>
+  } @else if (state() === 'manual-referral') {
+    <section class="notice referral-notice" role="status">
+      <span class="notice-icon" aria-hidden="true">i</span>
+      <div>
+        <h2>Manual referral required</h2>
+        <p>The address was located, but it needs to be reviewed by a claims specialist.</p>
+      </div>
+    </section>
+  } @else if (state() === 'unavailable') {
+    <section class="notice error-notice" role="alert">
+      <span class="notice-icon" aria-hidden="true">!</span>
+      <div>
+        <h2>Service unavailable</h2>
+        <p>{{ errorMessage() }} Please try again in a moment.</p>
+      </div>
+    </section>
+  } @else if (state() === 'error') {
+    <section class="notice error-notice" role="alert">
+      <span class="notice-icon" aria-hidden="true">!</span>
+      <div>
+        <h2>We couldn't complete the search</h2>
+        <p>{{ errorMessage() }}</p>
+      </div>
+    </section>
+  }
+
+  @if (result(); as locateResult) {
+    @if (state() === 'matched' || state() === 'outside' || state() === 'manual-referral') {
+      <section class="result-panel" aria-labelledby="result-title" aria-live="polite">
+        <div class="result-heading">
+          <div>
+            <p class="eyebrow">LOCATION RESULT</p>
+            <h2 id="result-title">{{ locateResult.address.matched }}</h2>
+          </div>
+          @if (state() === 'matched') {
+            <span class="status-pill">In service zone</span>
+          }
+        </div>
+
+        <div class="details-grid">
+          <div class="detail-item">
+            <span class="detail-label">Service zone</span>
+            <strong>{{ locateResult.zone.name || (state() === 'outside' ? 'Outside coverage' : 'Manual review') }}</strong>
+            @if (locateResult.zone.id) {
+              <span class="detail-secondary">Zone {{ locateResult.zone.id }}</span>
+            }
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Coordinates</span>
+            <strong>{{ locateResult.location.lat | number:'1.4-6' }}, {{ locateResult.location.lon | number:'1.4-6' }}</strong>
+            <span class="detail-secondary">Latitude, longitude</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Match confidence</span>
+            <strong>{{ locateResult.address.confidence | percent:'1.0-0' }}</strong>
+            <span class="detail-secondary">Address match</span>
+          </div>
+        </div>
+
+        @if (state() === 'matched') {
+          <div class="repairers-heading">
+            <div>
+              <h3>Recommended repairers</h3>
+              <p>Closest available options for this address.</p>
+            </div>
+            <span class="result-count">{{ locateResult.repairers.slice(0, maxRepairers).length }} {{ locateResult.repairers.slice(0, maxRepairers).length === 1 ? 'option' : 'options' }}</span>
+          </div>
+
+          @if (locateResult.repairers.length) {
+            <ol class="repairer-list">
+              @for (repairer of locateResult.repairers.slice(0, maxRepairers); track repairer.id; let index = $index) {
+                <li>
+                  <span class="repairer-rank">{{ index + 1 }}</span>
+                  <div class="repairer-name">
+                    <strong>{{ repairer.name }}</strong>
+                    <span>Repairer {{ repairer.id }}</span>
+                  </div>
+                  <strong class="repairer-distance">{{ repairer.distanceKm | number:'1.1-2' }} km</strong>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="empty-repairers">No repairers are currently listed for this service zone.</p>
+          }
+        }
+
+        <p class="request-id">Reference {{ locateResult.requestId }}</p>
+      </section>
+    }
+  }
+</main>

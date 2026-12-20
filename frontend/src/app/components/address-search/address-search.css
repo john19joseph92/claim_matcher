@@ -1,0 +1,69 @@
+:host {
+  display: block;
+}
+
+.search-panel {
+  padding: 1.5rem;
+  border: 1px solid #dce5ed;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+h2 {
+  margin: 0;
+  color: #14283d;
+  font-size: 1.25rem;
+}
+
+.search-intro {
+  margin: 0.4rem 0 1.25rem;
+  color: #566a7d;
+}
+
+form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.address-fields {
+  min-width: 0;
+}
+
+.address-field {
+  width: 100%;
+}
+
+button {
+  min-height: 3.5rem;
+  padding-inline: 1.5rem;
+}
+
+.inline-message {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+  color: #42566a;
+  font-size: 0.9rem;
+}
+
+.error-message {
+  color: #a32626;
+}
+
+@media (max-width: 560px) {
+  .search-panel {
+    padding: 1.1rem;
+  }
+
+  form {
+    grid-template-columns: 1fr;
+  }
+
+  button {
+    grid-column: 1;
+    width: 100%;
+  }
+}
