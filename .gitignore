@@ -7,3 +7,8 @@ dist/
 cache/
 *.log
 .vscode
+
+.build/
+.ruff_cache/
+cdk.out/
+.venv/
