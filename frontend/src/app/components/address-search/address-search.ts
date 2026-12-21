@@ -1,17 +1,3 @@
-// import { Component } from '@angular/core';
-
-// @Component({
-//   imports: [],
-//   selector: 'app-address-search',
-//   styleUrl: './address-search.css',
-//   templateUrl: './address-search.html',
-// })
-// export class AddressSearch {}
-
-
-
-
-
 import {
   Component,
   DestroyRef,
