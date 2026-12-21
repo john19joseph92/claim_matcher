@@ -2,12 +2,37 @@ from __future__ import annotations
 
 import csv
 import logging
+from html.parser import HTMLParser
 from pathlib import Path
 
 from domain.repairer import Repairer
 from domain.enums import RepairerStatus
 
 logger = logging.getLogger(__name__)
+
+
+class _HTMLTextExtractor(HTMLParser):
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.text_parts: list[str] = []
+        self._ignored_content_depth = 0
+
+    def handle_starttag(
+        self,
+        tag: str,
+        attrs: list[tuple[str, str | None]],
+    ) -> None:
+        if tag in {"script", "style"}:
+            self._ignored_content_depth += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in {"script", "style"} and self._ignored_content_depth:
+            self._ignored_content_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if not self._ignored_content_depth:
+            self.text_parts.append(data)
 
 
 class RepairerRepository:
@@ -99,6 +124,10 @@ class RepairerRepository:
             weekly_capacity = int(
                 row["weekly_capacity"]
             )
+            if weekly_capacity < 0:
+                raise ValueError(
+                    "Weekly capacity cannot be negative."
+                )
             phone = self._clean_text(
                 row["phone"]
             )
@@ -124,7 +153,10 @@ class RepairerRepository:
     def _clean_text(
         value: str,
     ) -> str:
-        return " ".join(value.strip().split())
+        parser = _HTMLTextExtractor()
+        parser.feed(value)
+        parser.close()
+        return " ".join("".join(parser.text_parts).split())
 
     @staticmethod
     def _parse_status(value: str) -> RepairerStatus:
