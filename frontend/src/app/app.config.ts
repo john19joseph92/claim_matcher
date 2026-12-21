@@ -7,18 +7,12 @@ import {
 } from '@angular/common/http';
 import { httpErrorInterceptor } from './core/interceptors/http-error.interceptor';
 
-// import { provideHttpClient } from '@angular/common/http';
-// import { provideAnimations } from '@angular/platform-browser/animations';
-
-
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    // provideHttpClient()
-    // provideAnimations()
     provideHttpClient(
-      withInterceptors([httpErrorInterceptor]) // Register interceptor
+      withInterceptors([httpErrorInterceptor])
     )
   ]
 };
