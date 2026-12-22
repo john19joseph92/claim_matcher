@@ -39,7 +39,7 @@ export class ClaimMatcher {
   constructor() {
     this.locateRequests
       .pipe(
-        switchMap(address => {
+        switchMap((address) => {
           if (address === null) {
             return EMPTY;
           }
@@ -49,18 +49,18 @@ export class ClaimMatcher {
           this.errorMessage.set('');
 
           return this.claimService.locate({ address }).pipe(
-            map(response => ({ response })),
-            catchError((error: HttpErrorResponse) => of({ error }))
+            map((response) => ({ response })),
+            catchError((error: HttpErrorResponse) => of({ error })),
           );
         }),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(outcome => {
+      .subscribe((outcome) => {
         if ('error' in outcome) {
           this.errorMessage.set(this.apiErrorService.getErrorMessage(outcome.error));
-          this.state.set(outcome.error.status === 0 || outcome.error.status >= 500
-            ? 'unavailable'
-            : 'error');
+          this.state.set(
+            outcome.error.status === 0 || outcome.error.status >= 500 ? 'unavailable' : 'error',
+          );
           return;
         }
 

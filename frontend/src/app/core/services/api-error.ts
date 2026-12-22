@@ -3,20 +3,15 @@ import { Injectable } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ApiErrorService {
-
-  getErrorMessage(
-    error: HttpErrorResponse
-  ): string {
-
+  getErrorMessage(error: HttpErrorResponse): string {
     if (error.error?.error) {
       return error.error.error;
     }
 
     switch (error.status) {
-
       case 0:
         return 'Service unavailable.';
 
@@ -32,7 +27,5 @@ export class ApiErrorService {
       default:
         return 'Unexpected error occurred.';
     }
-
   }
-
 }

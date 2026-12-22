@@ -11,24 +11,14 @@ import { LocateRequest } from '../models/locate-request';
 import { LocateResponse } from '../models/locate-response';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ClaimService {
-
   private readonly http = inject(HttpClient);
 
-  private readonly baseUrl =
-    `${environment.apiUrl}/v1`;
+  private readonly baseUrl = `${environment.apiUrl}/v1`;
 
-  locate(
-    request: LocateRequest
-  ): Observable<LocateResponse> {
-
-    return this.http.post<LocateResponse>(
-      `${this.baseUrl}/locate`,
-      request
-    );
-
+  locate(request: LocateRequest): Observable<LocateResponse> {
+    return this.http.post<LocateResponse>(`${this.baseUrl}/locate`, request);
   }
-
 }

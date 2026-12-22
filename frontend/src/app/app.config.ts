@@ -2,17 +2,13 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 
-import {
-    withInterceptors, provideHttpClient
-} from '@angular/common/http';
+import { withInterceptors, provideHttpClient } from '@angular/common/http';
 import { httpErrorInterceptor } from './core/interceptors/http-error.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(
-      withInterceptors([httpErrorInterceptor])
-    )
-  ]
+    provideHttpClient(withInterceptors([httpErrorInterceptor])),
+  ],
 };

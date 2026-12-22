@@ -4,7 +4,9 @@
     <div>
       <p class="eyebrow">CLAIM MATCHER</p>
       <h1>Find a repairer for your claim</h1>
-      <p class="page-intro">Match a New Zealand address to its service zone and recommended repairers.</p>
+      <p class="page-intro">
+        Match a New Zealand address to its service zone and recommended repairers.
+      </p>
     </div>
   </header>
 
@@ -26,7 +28,10 @@
       <span class="notice-icon" aria-hidden="true">!</span>
       <div>
         <h2>Address not found or ambiguous</h2>
-        <p>We couldn't confirm a unique address match. Try a different suggestion or refine your search.</p>
+        <p>
+          We couldn't confirm a unique address match. Try a different suggestion or refine your
+          search.
+        </p>
       </div>
     </section>
   } @else if (state() === 'outside') {
@@ -34,7 +39,10 @@
       <span class="notice-icon" aria-hidden="true">!</span>
       <div>
         <h2>Outside all service zones</h2>
-        <p>This address is not covered by a current repairer service zone. No repairers can be recommended.</p>
+        <p>
+          This address is not covered by a current repairer service zone. No repairers can be
+          recommended.
+        </p>
       </div>
     </section>
   } @else if (state() === 'manual-referral') {
@@ -79,19 +87,25 @@
         <div class="details-grid">
           <div class="detail-item">
             <span class="detail-label">Service zone</span>
-            <strong>{{ locateResult.zone.name || (state() === 'outside' ? 'Outside coverage' : 'Manual review') }}</strong>
+            <strong>{{
+              locateResult.zone.name ||
+                (state() === 'outside' ? 'Outside coverage' : 'Manual review')
+            }}</strong>
             @if (locateResult.zone.id) {
               <span class="detail-secondary">Zone {{ locateResult.zone.id }}</span>
             }
           </div>
           <div class="detail-item">
             <span class="detail-label">Coordinates</span>
-            <strong>{{ locateResult.location.lat | number:'1.4-6' }}, {{ locateResult.location.lon | number:'1.4-6' }}</strong>
+            <strong
+              >{{ locateResult.location.lat | number: '1.4-6' }},
+              {{ locateResult.location.lon | number: '1.4-6' }}</strong
+            >
             <span class="detail-secondary">Latitude, longitude</span>
           </div>
           <div class="detail-item">
             <span class="detail-label">Match confidence</span>
-            <strong>{{ locateResult.address.confidence | percent:'1.0-0' }}</strong>
+            <strong>{{ locateResult.address.confidence | percent: '1.0-0' }}</strong>
             <span class="detail-secondary">Address match</span>
           </div>
         </div>
@@ -102,19 +116,30 @@
               <h3>Recommended repairers</h3>
               <p>Closest available options for this address.</p>
             </div>
-            <span class="result-count">{{ locateResult.repairers.slice(0, maxRepairers).length }} {{ locateResult.repairers.slice(0, maxRepairers).length === 1 ? 'option' : 'options' }}</span>
+            <span class="result-count"
+              >{{ locateResult.repairers.slice(0, maxRepairers).length }}
+              {{
+                locateResult.repairers.slice(0, maxRepairers).length === 1 ? 'option' : 'options'
+              }}</span
+            >
           </div>
 
           @if (locateResult.repairers.length) {
             <ol class="repairer-list">
-              @for (repairer of locateResult.repairers.slice(0, maxRepairers); track repairer.id; let index = $index) {
+              @for (
+                repairer of locateResult.repairers.slice(0, maxRepairers);
+                track repairer.id;
+                let index = $index
+              ) {
                 <li>
                   <span class="repairer-rank">{{ index + 1 }}</span>
                   <div class="repairer-name">
                     <strong>{{ repairer.name }}</strong>
                     <span>Repairer {{ repairer.id }}</span>
                   </div>
-                  <strong class="repairer-distance">{{ repairer.distanceKm | number:'1.1-2' }} km</strong>
+                  <strong class="repairer-distance"
+                    >{{ repairer.distanceKm | number: '1.1-2' }} km</strong
+                  >
                 </li>
               }
             </ol>

@@ -1,6 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { of } from 'rxjs';
+import { NEVER, Observable, of, throwError } from 'rxjs';
 import { AddressSearch } from '../../components/address-search/address-search';
 import { LocateRequest } from '../../core/models/locate-request';
 import { LocateResponse } from '../../core/models/locate-response';
@@ -12,6 +13,7 @@ describe('ClaimMatcher', () => {
   let fixture: ComponentFixture<ClaimMatcher>;
   let response: LocateResponse;
   let locateRequests: LocateRequest[];
+  let locateResult: Observable<LocateResponse> | null;
 
   beforeEach(async () => {
     locateRequests = [];
@@ -22,12 +24,11 @@ describe('ClaimMatcher', () => {
         matched: '17 Fantail Place, Avondale, Auckland',
       },
       location: { lat: -36.900431, lon: 174.693666 },
-      repairers: [
-        { id: 'R010', name: 'Avondale Auto Repairs', distanceKm: 0.6 },
-      ],
+      repairers: [{ id: 'R010', name: 'Avondale Auto Repairs', distanceKm: 0.6 }],
       requestId: 'request-1',
       zone: { id: 'CEN', name: 'Central Auckland', status: 'MATCHED' },
     };
+    locateResult = null;
 
     await TestBed.configureTestingModule({
       imports: [ClaimMatcher],
@@ -37,7 +38,7 @@ describe('ClaimMatcher', () => {
           useValue: {
             locate: (request: LocateRequest) => {
               locateRequests.push(request);
-              return of(response);
+              return locateResult ?? of(response);
             },
           },
         },
@@ -61,9 +62,7 @@ describe('ClaimMatcher', () => {
 
     expect(component.state()).toBe('matched');
     expect(component.result()?.repairers[0].name).toBe('Avondale Auto Repairs');
-    expect(locateRequests).toEqual([
-      { address: '17 Fantail Place, Avondale, Auckland' },
-    ]);
+    expect(locateRequests).toEqual([{ address: '17 Fantail Place, Avondale, Auckland' }]);
 
     component.clearResult();
 
@@ -86,7 +85,7 @@ describe('ClaimMatcher', () => {
     await fixture.whenStable();
 
     const button = fixture.nativeElement.querySelector(
-      'app-address-search button[type="submit"]'
+      'app-address-search button[type="submit"]',
     ) as HTMLButtonElement;
     button.click();
     fixture.detectChanges();
@@ -126,6 +125,64 @@ describe('ClaimMatcher', () => {
     };
     component.locateAddress({ id: 'referral', address: 'Referral address' });
     expect(component.state()).toBe('manual-referral');
+  });
+
+  it('shows loading and clears an earlier result while a request is pending', () => {
+    component.locateAddress({
+      id: 'first',
+      address: 'First address',
+    });
+    expect(component.state()).toBe('matched');
+
+    locateResult = NEVER;
+    component.locateAddress({
+      id: 'second',
+      address: 'Second address',
+    });
+
+    expect(component.state()).toBe('loading');
+    expect(component.result()).toBeNull();
+
+    component.clearResult();
+    expect(component.state()).toBe('idle');
+  });
+
+  it('treats network and server failures as unavailable', () => {
+    for (const status of [0, 503]) {
+      locateResult = throwError(
+        () =>
+          new HttpErrorResponse({
+            status,
+            error: { error: 'Locate service unavailable.' },
+          }),
+      );
+
+      component.locateAddress({
+        id: `failure-${status}`,
+        address: 'Address to locate',
+      });
+
+      expect(component.state()).toBe('unavailable');
+      expect(component.errorMessage()).toBe('Locate service unavailable.');
+    }
+  });
+
+  it('shows request errors separately from server failures', () => {
+    locateResult = throwError(
+      () =>
+        new HttpErrorResponse({
+          status: 400,
+          error: { error: 'Invalid address.' },
+        }),
+    );
+
+    component.locateAddress({
+      id: 'invalid',
+      address: 'Invalid address',
+    });
+
+    expect(component.state()).toBe('error');
+    expect(component.errorMessage()).toBe('Invalid address.');
   });
 
   it('renders no more than three recommended repairers', () => {

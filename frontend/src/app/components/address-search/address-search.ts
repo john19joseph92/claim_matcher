@@ -1,59 +1,25 @@
-import {
-  Component,
-  DestroyRef,
-  EventEmitter,
-  Output,
-  inject,
-  signal
-} from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Output, inject, signal } from '@angular/core';
 
-import {
-  CommonModule
-} from '@angular/common';
+import { CommonModule } from '@angular/common';
 
-import {
-  FormControl,
-  ReactiveFormsModule,
-  Validators
-} from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import {
-  MatFormFieldModule
-} from '@angular/material/form-field';
+import { MatFormFieldModule } from '@angular/material/form-field';
 
-import {
-  MatInputModule
-} from '@angular/material/input';
+import { MatInputModule } from '@angular/material/input';
 
-import {
-  MatAutocompleteModule
-} from '@angular/material/autocomplete';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 
-import {
-  MatButtonModule
-} from '@angular/material/button';
+import { MatButtonModule } from '@angular/material/button';
 
-import {
-  MatIconModule
-} from '@angular/material/icon';
+import { MatIconModule } from '@angular/material/icon';
 
-import {
-  MatProgressSpinnerModule
-} from '@angular/material/progress-spinner';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
-import {
-  distinctUntilChanged,
-  finalize,
-  of,
-  switchMap,
-  tap,
-  catchError
-} from 'rxjs';
+import { distinctUntilChanged, finalize, of, switchMap, tap, catchError } from 'rxjs';
 import { timer } from 'rxjs';
 
-import {
-  takeUntilDestroyed
-} from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { AddressService } from '../../core/services/address';
 import { ApiErrorService } from '../../core/services/api-error';
@@ -71,39 +37,28 @@ import { AddressSuggestion } from '../../core/models/address-suggestion';
     MatAutocompleteModule,
     MatButtonModule,
     MatIconModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
   ],
   templateUrl: './address-search.html',
-  styleUrls: ['./address-search.css']
+  styleUrls: ['./address-search.css'],
 })
 export class AddressSearch {
+  private readonly addressService = inject(AddressService);
 
-  private readonly addressService =
-    inject(AddressService);
+  private readonly apiErrorService = inject(ApiErrorService);
 
-  private readonly apiErrorService =
-    inject(ApiErrorService);
-
-  private readonly destroyRef =
-    inject(DestroyRef);
+  private readonly destroyRef = inject(DestroyRef);
 
   @Output()
-  addressSelected =
-    new EventEmitter<AddressSuggestion>();
+  addressSelected = new EventEmitter<AddressSuggestion>();
 
   @Output()
-  selectionCleared =
-    new EventEmitter<void>();
+  selectionCleared = new EventEmitter<void>();
 
-  readonly addressControl =
-    new FormControl<string | AddressSuggestion>('', {
-      nonNullable: true,
-      validators: [
-        Validators.required,
-        Validators.minLength(3),
-        Validators.maxLength(100)
-      ]
-    });
+  readonly addressControl = new FormControl<string | AddressSuggestion>('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.minLength(3), Validators.maxLength(100)],
+  });
 
   readonly suggestions = signal<AddressSuggestion[]>([]);
 
@@ -118,16 +73,13 @@ export class AddressSearch {
   readonly selectionError = signal(false);
 
   constructor() {
-
     this.initializeSearch();
-
   }
 
   /**
    * Watches the textbox.
    */
   private initializeSearch(): void {
-
     this.addressControl.valueChanges
       .pipe(
         tap(() => {
@@ -139,7 +91,7 @@ export class AddressSearch {
           this.selectionError.set(false);
         }),
         distinctUntilChanged(),
-        switchMap(value => {
+        switchMap((value) => {
           if (typeof value !== 'string') {
             return of(null);
           }
@@ -156,26 +108,24 @@ export class AddressSearch {
             }),
             switchMap(() =>
               this.addressService.searchAddresses(query).pipe(
-                catchError(error => {
-                  this.errorMessage.set(
-                    this.apiErrorService.getErrorMessage(error)
-                  );
+                catchError((error) => {
+                  this.errorMessage.set(this.apiErrorService.getErrorMessage(error));
 
                   return of({ results: [] });
                 }),
                 finalize(() => {
                   this.loading.set(false);
-                })
-              )
+                }),
+              ),
             ),
             tap(() => {
               this.hasSearched.set(true);
-            })
+            }),
           );
         }),
-        takeUntilDestroyed(this.destroyRef)
+        takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(response => {
+      .subscribe((response) => {
         this.suggestions.set(response?.results ?? []);
       });
   }
@@ -183,27 +133,20 @@ export class AddressSearch {
   /**
    * User selected an address.
    */
-  onOptionSelected(
-    selected: AddressSuggestion
-  ): void {
+  onOptionSelected(selected: AddressSuggestion): void {
     this.selectedAddress = selected;
     this.suggestions.set([]);
     this.selectionError.set(false);
 
-    this.addressControl.setValue(
-      selected.address,
-      {
-        emitEvent: false
-      }
-    );
+    this.addressControl.setValue(selected.address, {
+      emitEvent: false,
+    });
   }
 
   /**
    * Display text inside textbox.
    */
-  displayAddress(
-    address: AddressSuggestion | string | null
-  ): string {
+  displayAddress(address: AddressSuggestion | string | null): string {
     if (typeof address === 'string') {
       return address;
     }
@@ -220,16 +163,13 @@ export class AddressSearch {
   }
 
   submit(): void {
-
     if (!this.selectedAddress) {
       this.selectionError.set(true);
       this.addressControl.markAsTouched();
       return;
     }
 
-    this.addressSelected.emit(
-      this.selectedAddress
-    );
+    this.addressSelected.emit(this.selectedAddress);
   }
 
   /**
@@ -237,11 +177,8 @@ export class AddressSearch {
    * Previous results must disappear.
    */
   private clearSelection(): void {
-
     if (!this.selectedAddress) {
-
       return;
-
     }
 
     this.selectedAddress = null;
@@ -252,18 +189,13 @@ export class AddressSearch {
    * Has a valid selected address?
    */
   get hasSelection(): boolean {
-
     return this.selectedAddress !== null;
-
   }
 
   /**
    * Disable Locate button.
    */
   get disableLocate(): boolean {
-
     return !this.hasSelection;
-
   }
-
 }

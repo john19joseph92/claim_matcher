@@ -5,10 +5,10 @@ import { ClaimMatcher } from './pages/claim-matcher/claim-matcher';
 export const routes: Routes = [
   {
     path: '',
-    component: ClaimMatcher
+    component: ClaimMatcher,
   },
   {
     path: '**',
-    redirectTo: ''
-  }
+    redirectTo: '',
+  },
 ];
