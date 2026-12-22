@@ -26,12 +26,7 @@ def haversine_distance(
     delta_lat = lat2 - lat1
     delta_lon = lon2 - lon1
 
-    a = (
-        sin(delta_lat / 2) ** 2
-        + cos(lat1)
-        * cos(lat2)
-        * sin(delta_lon / 2) ** 2
-    )
+    a = sin(delta_lat / 2) ** 2 + cos(lat1) * cos(lat2) * sin(delta_lon / 2) ** 2
 
     c = 2 * atan2(
         sqrt(a),

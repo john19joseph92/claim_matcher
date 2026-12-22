@@ -98,3 +98,67 @@ def test_load_rejects_invalid_polygon_geometry(tmp_path):
 
     with pytest.raises(ValueError, match="Invalid geometry for service zone 'BAD'"):
         _load_zones(tmp_path, [invalid_zone])
+
+
+def test_load_swaps_axes_in_multipolygon_coordinates(tmp_path):
+    feature = _feature(
+        "MULTI",
+        [
+            [-36.8, 174.6],
+            [-36.8, 174.7],
+            [-36.9, 174.7],
+            [-36.9, 174.6],
+            [-36.8, 174.6],
+        ],
+    )
+    feature["geometry"] = {
+        "type": "MultiPolygon",
+        "coordinates": [[feature["geometry"]["coordinates"][0]]],
+    }
+
+    zones = _load_zones(tmp_path, [feature])
+
+    assert len(zones) == 1
+    assert zones[0].geometry.geom_type == "MultiPolygon"
+    assert zones[0].geometry.bounds == (174.6, -36.9, 174.7, -36.8)
+
+
+def test_load_skips_polygon_with_open_interior_ring(tmp_path):
+    feature = _feature(
+        "HOLE",
+        [
+            [174.5, -36.8],
+            [174.6, -36.8],
+            [174.6, -36.9],
+            [174.5, -36.9],
+            [174.5, -36.8],
+        ],
+    )
+    feature["geometry"]["coordinates"].append(
+        [
+            [174.52, -36.82],
+            [174.54, -36.82],
+            [174.54, -36.84],
+            [174.52, -36.84],
+        ]
+    )
+
+    assert _load_zones(tmp_path, [feature]) == []
+
+
+def test_load_rejects_coordinates_outside_both_axis_orders(tmp_path):
+    feature = _feature(
+        "BAD_COORDINATES",
+        [
+            [300, 100],
+            [301, 100],
+            [301, 101],
+            [300, 100],
+        ],
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="Coordinates out of longitude/latitude range",
+    ):
+        _load_zones(tmp_path, [feature])

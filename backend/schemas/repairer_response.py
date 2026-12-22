@@ -2,10 +2,7 @@ from pydantic import BaseModel, Field
 
 
 class RepairerResponse(BaseModel):
-
-    id: str = Field(
-        description="Repairer identifier"
-    )
+    id: str = Field(description="Repairer identifier")
 
     name: str
 
@@ -14,6 +11,4 @@ class RepairerResponse(BaseModel):
         ge=0,
     )
 
-    model_config = {
-        "populate_by_name": True
-    }
+    model_config = {"populate_by_name": True}

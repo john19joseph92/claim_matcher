@@ -12,7 +12,6 @@ logger = logging.getLogger(__name__)
 
 
 class _HTMLTextExtractor(HTMLParser):
-
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.text_parts: list[str] = []
@@ -98,11 +97,7 @@ class RepairerRepository:
         self,
         zone_id: str,
     ) -> list[Repairer]:
-        return [
-            repairer
-            for repairer in self._repairers
-            if zone_id in repairer.zone_ids
-        ]
+        return [repairer for repairer in self._repairers if zone_id in repairer.zone_ids]
 
     def _parse_row(
         self,
@@ -111,26 +106,16 @@ class RepairerRepository:
         try:
             repairer_id = row["repairer_id"].strip()
             name = self._clean_text(row["name"])
-            zone_ids = self._parse_zone_ids(
-                row["zone_ids"]
-            )
+            zone_ids = self._parse_zone_ids(row["zone_ids"])
             latitude, longitude = self._parse_coordinates(
                 row["latitude"],
                 row["longitude"],
             )
-            status = self._parse_status(
-                row["status"]
-            )
-            weekly_capacity = int(
-                row["weekly_capacity"]
-            )
+            status = self._parse_status(row["status"])
+            weekly_capacity = int(row["weekly_capacity"])
             if weekly_capacity < 0:
-                raise ValueError(
-                    "Weekly capacity cannot be negative."
-                )
-            phone = self._clean_text(
-                row["phone"]
-            )
+                raise ValueError("Weekly capacity cannot be negative.")
+            phone = self._clean_text(row["phone"])
             return Repairer(
                 repairer_id=repairer_id,
                 name=name,
@@ -164,31 +149,21 @@ class RepairerRepository:
         try:
             return RepairerStatus(normalized)
         except ValueError:
-            raise ValueError(
-                f"Unknown repairer status: {value}"
-            )
+            raise ValueError(f"Unknown repairer status: {value}")
 
     @staticmethod
     def _parse_zone_ids(
         value: str,
     ) -> list[str]:
-
-        return [
-            zone.strip().upper()
-            for zone in value.split("|")
-            if zone.strip()
-        ]
+        return [zone.strip().upper() for zone in value.split("|") if zone.strip()]
 
     @staticmethod
     def _parse_coordinates(
         latitude: str,
         longitude: str,
     ) -> tuple[float, float]:
-
         if not latitude or not longitude:
-            raise ValueError(
-                "Missing coordinates."
-            )
+            raise ValueError("Missing coordinates.")
 
         lat = float(latitude)
 
@@ -198,27 +173,21 @@ class RepairerRepository:
         # Swapped coordinates
         #
         if abs(lat) > 90 and abs(lon) <= 90:
-
             lat, lon = lon, lat
 
         #
         # NZ latitudes are south
         #
         if lat > 0:
-
             lat *= -1
 
         #
         # Final validation
         #
         if not (-90 <= lat <= 90):
-            raise ValueError(
-                "Invalid latitude."
-            )
+            raise ValueError("Invalid latitude.")
 
         if not (-180 <= lon <= 180):
-            raise ValueError(
-                "Invalid longitude."
-            )
+            raise ValueError("Invalid longitude.")
 
         return lat, lon

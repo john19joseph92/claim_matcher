@@ -2,10 +2,7 @@ from pydantic import BaseModel, Field
 
 
 class AddressResponse(BaseModel):
-
-    input: str = Field(
-        description="Original user input"
-    )
+    input: str = Field(description="Original user input")
 
     matched: str | None = Field(
         default=None,

@@ -10,42 +10,22 @@ from config.settings import settings
 
 
 class Container:
-
     def __init__(self) -> None:
-
-        database = SQLiteConnectionManager(
-            settings.DATABASE_PATH
-        )
+        database = SQLiteConnectionManager(settings.DATABASE_PATH)
 
         connection = database.connection()
 
-        self.address_repository = (
-            AddressRepository(
-                connection
-            )
-        )
+        self.address_repository = AddressRepository(connection)
 
-        self.address_service = (
-            AddressService(
-                self.address_repository
-            )
-        )
+        self.address_service = AddressService(self.address_repository)
 
-        zone_repository = ZoneRepository(
-            settings.ZONES_PATH
-        )
+        zone_repository = ZoneRepository(settings.ZONES_PATH)
 
-        self.zone_service = ZoneService(
-            zone_repository
-        )
+        self.zone_service = ZoneService(zone_repository)
 
-        repairer_repository = RepairerRepository(
-            settings.REPAIRERS_PATH
-        )
+        repairer_repository = RepairerRepository(settings.REPAIRERS_PATH)
 
-        self.repairer_service = RepairerService(
-            repairer_repository
-        )
+        self.repairer_service = RepairerService(repairer_repository)
 
         self.claim_location_service = ClaimLocationService(
             address_service=self.address_service,

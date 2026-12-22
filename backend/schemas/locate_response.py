@@ -15,13 +15,10 @@ from schemas.repairer_response import (
 
 
 class LocateResponse(BaseModel):
-
     request_id: str = Field(alias="requestId")
     address: AddressResponse
     location: LocationResponse
     zone: ZoneResponse
     repairers: list[RepairerResponse]
 
-    model_config = {
-        "populate_by_name": True
-    }
+    model_config = {"populate_by_name": True}
