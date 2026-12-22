@@ -12,7 +12,9 @@
           [matAutocomplete]="addressOptions"
           autocomplete="street-address"
         />
-        <mat-hint id="address-hint">Type at least 3 characters. Select a suggestion before continuing.</mat-hint>
+        <mat-hint id="address-hint"
+          >Type at least 3 characters. Select a suggestion before continuing.</mat-hint
+        >
         <mat-autocomplete
           #addressOptions="matAutocomplete"
           [displayWith]="displayAddress"
@@ -37,7 +39,9 @@
           Searching addresses…
         </p>
       } @else if (hasSearched() && !suggestions().length && !errorMessage()) {
-        <p class="inline-message" role="status">No matching addresses found. Check the spelling and try again.</p>
+        <p class="inline-message" role="status">
+          No matching addresses found. Check the spelling and try again.
+        </p>
       }
 
       @if (errorMessage()) {
@@ -45,16 +49,13 @@
       }
 
       @if (selectionError()) {
-        <p class="inline-message error-message" role="alert">Choose an address from the suggestions before continuing.</p>
+        <p class="inline-message error-message" role="alert">
+          Choose an address from the suggestions before continuing.
+        </p>
       }
     </div>
 
-    <button
-      mat-flat-button
-      type="submit"
-      [disabled]="loading()"
-      (click)="onSubmitClick($event)"
-    >
+    <button mat-flat-button type="submit" [disabled]="loading()" (click)="onSubmitClick($event)">
       Find repairers
     </button>
   </form>

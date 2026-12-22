@@ -1,5 +1,6 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { AddressService } from '../../core/services/address';
 import { AddressSuggestion } from '../../core/models/address-suggestion';
 import { AddressSearch } from './address-search';
@@ -8,9 +9,13 @@ describe('AddressSearch', () => {
   let component: AddressSearch;
   let fixture: ComponentFixture<AddressSearch>;
   let searchedAddresses: string[];
+  let searchError: HttpErrorResponse | null;
+  let searchResults: AddressSuggestion[];
 
   beforeEach(async () => {
     searchedAddresses = [];
+    searchError = null;
+    searchResults = [];
 
     await TestBed.configureTestingModule({
       imports: [AddressSearch],
@@ -20,7 +25,10 @@ describe('AddressSearch', () => {
           useValue: {
             searchAddresses: (address: string) => {
               searchedAddresses.push(address);
-              return of({ results: [] });
+              if (searchError) {
+                return throwError(() => searchError);
+              }
+              return of({ results: searchResults });
             },
           },
         },
@@ -32,6 +40,8 @@ describe('AddressSearch', () => {
     fixture.detectChanges();
     await fixture.whenStable();
   });
+
+  afterEach(() => vi.useRealTimers());
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -55,6 +65,43 @@ describe('AddressSearch', () => {
     component.addressControl.setValue('a'.repeat(101));
 
     expect(component.addressControl.hasError('maxlength')).toBe(true);
+  });
+
+  it('does not search for a query shorter than three characters', async () => {
+    vi.useFakeTimers();
+    component.addressControl.setValue('ab');
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(searchedAddresses).toEqual([]);
+    expect(component.hasSearched()).toBe(false);
+  });
+
+  it('loads suggestions after the debounce interval', async () => {
+    vi.useFakeTimers();
+    searchResults = [{ id: '1', address: '1 Queen Street, Auckland' }];
+
+    component.addressControl.setValue('Queen');
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(searchedAddresses).toEqual(['Queen']);
+    expect(component.suggestions()).toEqual(searchResults);
+    expect(component.hasSearched()).toBe(true);
+    expect(component.loading()).toBe(false);
+  });
+
+  it('shows API errors and clears loading after a failed search', async () => {
+    vi.useFakeTimers();
+    searchError = new HttpErrorResponse({
+      status: 503,
+      error: { error: 'Search service unavailable.' },
+    });
+
+    component.addressControl.setValue('Queen Street');
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(searchedAddresses).toEqual(['Queen Street']);
+    expect(component.errorMessage()).toBe('Search service unavailable.');
+    expect(component.loading()).toBe(false);
   });
 
   it('does not search when autocomplete writes a suggestion object to the control', () => {
@@ -98,5 +145,25 @@ describe('AddressSearch', () => {
     component.submit();
 
     expect(emitted).toHaveBeenCalledWith(selected);
+  });
+
+  it('requires a selected suggestion before submitting', () => {
+    const emitted = vi.spyOn(component.addressSelected, 'emit');
+
+    component.submit();
+
+    expect(component.selectionError()).toBe(true);
+    expect(emitted).not.toHaveBeenCalled();
+  });
+
+  it('formats either string or suggestion values for the input', () => {
+    const selected: AddressSuggestion = {
+      id: '1',
+      address: '1 Queen Street, Auckland',
+    };
+
+    expect(component.displayAddress('Raw input')).toBe('Raw input');
+    expect(component.displayAddress(selected)).toBe(selected.address);
+    expect(component.displayAddress(null)).toBe('');
   });
 });

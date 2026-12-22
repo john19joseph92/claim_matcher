@@ -4,7 +4,6 @@ import { Repairer } from './repairer';
 import { Zone } from './zone';
 
 export interface LocateResponse {
-
   address: Address;
 
   location: Location;
@@ -14,5 +13,4 @@ export interface LocateResponse {
   requestId: string;
 
   zone: Zone;
-
 }
