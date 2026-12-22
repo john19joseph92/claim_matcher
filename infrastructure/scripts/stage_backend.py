@@ -42,6 +42,10 @@ def main() -> None:
         STAGING_DIRECTORY,
     )
     shutil.copy2(INFRASTRUCTURE_DIRECTORY / "runtime" / "handler.py", STAGING_DIRECTORY)
+    shutil.copy2(
+        INFRASTRUCTURE_DIRECTORY / "runtime" / "request_handler.py",
+        STAGING_DIRECTORY,
+    )
     shutil.copy2(SOURCE_BACKEND / "app.py", staged_backend)
 
     for name in PYTHON_DIRECTORIES:
