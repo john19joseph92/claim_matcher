@@ -9,9 +9,4 @@ health_blueprint = Blueprint(
 
 @health_blueprint.get("/health")
 def health():
-
-    return jsonify(
-        {
-            "status": "healthy"
-        }
-    )
+    return jsonify({"status": "healthy"})

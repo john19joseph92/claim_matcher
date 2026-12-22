@@ -6,7 +6,6 @@ from shapely.geometry.base import BaseGeometry
 
 @dataclass(slots=True, frozen=True)
 class Zone:
-
     zone_id: str
     name: str
     priority: int

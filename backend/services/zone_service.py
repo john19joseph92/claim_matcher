@@ -10,45 +10,33 @@ from domain.zone_models import Zone
 
 
 class ZoneService:
-
     def __init__(
         self,
         repository: ZoneRepository,
     ) -> None:
-
         self._repository = repository
 
     @staticmethod
     def _today():
-        """ Get todays New Zeland date"""
+        """Get todays New Zeland date"""
 
-        return (
-            datetime.now(
-                ZoneInfo(
-                    "Pacific/Auckland"
-                )
-            ).date()
-        )
+        return datetime.now(ZoneInfo("Pacific/Auckland")).date()
 
     def _valid_zones(
         self,
     ) -> list[Zone]:
-        """ Get all valid active zones """
+        """Get all valid active zones"""
 
         today = self._today()
         zones = []
         for zone in self._repository.zones:
-
             if not zone.active:
                 continue
 
             if zone.valid_from > today:
                 continue
 
-            if (
-                zone.valid_to
-                and zone.valid_to < today
-            ):
+            if zone.valid_to and zone.valid_to < today:
                 continue
 
             zones.append(zone)
@@ -59,13 +47,11 @@ class ZoneService:
         self,
         point: Point,
     ) -> list[Zone]:
-        """ Get all zones that match the given point """
+        """Get all zones that match the given point"""
 
         matches = []
         for zone in self._valid_zones():
-            if zone.geometry.covers(
-                point
-            ):
+            if zone.geometry.covers(point):
                 matches.append(zone)
 
         return matches
@@ -74,7 +60,7 @@ class ZoneService:
     def _choose_zone(
         zones: list[Zone],
     ) -> Zone | None:
-        """ Choose the best zone from a list of zones based on priority and zone_id """
+        """Choose the best zone from a list of zones based on priority and zone_id"""
 
         if not zones:
             return None
@@ -92,15 +78,11 @@ class ZoneService:
         self,
         point: Point,
     ) -> bool:
-        """ Check if the point is inside a hole or interior ring of any valid zone """
+        """Check if the point is inside a hole or interior ring of any valid zone"""
 
         for zone in self._valid_zones():
             geometry = zone.geometry
-            polygons = (
-                list(geometry.geoms)
-                if isinstance(geometry, MultiPolygon)
-                else [geometry]
-            )
+            polygons = list(geometry.geoms) if isinstance(geometry, MultiPolygon) else [geometry]
             for polygon in polygons:
                 if not isinstance(polygon, Polygon):
                     continue
@@ -116,27 +98,21 @@ class ZoneService:
         latitude: float,
         longitude: float,
     ) -> tuple[str, Zone | None]:
-        """ Find the zone for the given latitude and longitude """
+        """Find the zone for the given latitude and longitude"""
 
         point = Point(
             longitude,
             latitude,
         )
-        zones = self._matching_zones(
-            point
-        )
+        zones = self._matching_zones(point)
 
         if zones:
             return (
                 "MATCHED",
-                self._choose_zone(
-                    zones
-                ),
+                self._choose_zone(zones),
             )
 
-        if self._inside_hole(
-            point
-        ):
+        if self._inside_hole(point):
             return (
                 "MANUAL_REFERRAL",
                 None,

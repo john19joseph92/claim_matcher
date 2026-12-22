@@ -13,27 +13,22 @@ logger = logging.getLogger(__name__)
 
 
 class ZoneRepository:
-
     def __init__(
         self,
         geojson_path: Path,
     ) -> None:
-
         self._zones = self._load(geojson_path)
-
 
     @property
     def zones(
         self,
     ) -> list[Zone]:
-
         return self._zones
 
     def _load(
         self,
         path: Path,
     ) -> list[Zone]:
-
         with open(
             path,
             encoding="utf-8",
@@ -56,25 +51,16 @@ class ZoneRepository:
 
             geometry = shape(geometry_data)
             if geometry.is_empty or not geometry.is_valid:
-                raise ValueError(
-                    f"Invalid geometry for service zone "
-                    f"{properties['zone_id']!r}"
-                )
+                raise ValueError(f"Invalid geometry for service zone {properties['zone_id']!r}")
 
             zone = Zone(
                 zone_id=properties["zone_id"],
                 name=properties["name"],
                 priority=properties["priority"],
                 active=properties["active"],
-                valid_from=date.fromisoformat(
-                    properties["valid_from"]
-                ),
+                valid_from=date.fromisoformat(properties["valid_from"]),
                 valid_to=(
-                    date.fromisoformat(
-                        properties["valid_to"]
-                    )
-                    if properties["valid_to"]
-                    else None
+                    date.fromisoformat(properties["valid_to"]) if properties["valid_to"] else None
                 ),
                 geometry=geometry,
             )
@@ -88,18 +74,13 @@ class ZoneRepository:
         geometry: dict[str, Any],
         zone_id: str,
     ) -> dict[str, Any]:
-
         coordinates = geometry["coordinates"]
         positions = list(cls._coordinate_positions(coordinates))
         coordinates_in_range = all(
-            -180 <= position[0] <= 180
-            and -90 <= position[1] <= 90
-            for position in positions
+            -180 <= position[0] <= 180 and -90 <= position[1] <= 90 for position in positions
         )
         swapped_coordinates_in_range = all(
-            -180 <= position[1] <= 180
-            and -90 <= position[0] <= 90
-            for position in positions
+            -180 <= position[1] <= 180 and -90 <= position[0] <= 90 for position in positions
         )
 
         if not coordinates_in_range:
@@ -107,8 +88,7 @@ class ZoneRepository:
                 coordinates = cls._swap_coordinate_axes(coordinates)
             else:
                 raise ValueError(
-                    f"Coordinates out of longitude/latitude range for "
-                    f"service zone {zone_id!r}"
+                    f"Coordinates out of longitude/latitude range for service zone {zone_id!r}"
                 )
 
         return {
@@ -126,18 +106,11 @@ class ZoneRepository:
         if geometry_type == "Polygon":
             rings = coordinates
         elif geometry_type == "MultiPolygon":
-            rings = [
-                ring
-                for polygon in coordinates
-                for ring in polygon
-            ]
+            rings = [ring for polygon in coordinates for ring in polygon]
         else:
             return True
 
-        return all(
-            ring and ring[0] == ring[-1]
-            for ring in rings
-        )
+        return all(ring and ring[0] == ring[-1] for ring in rings)
 
     @classmethod
     def _coordinate_positions(
@@ -171,7 +144,4 @@ class ZoneRepository:
                 *coordinates[2:],
             ]
 
-        return [
-            cls._swap_coordinate_axes(item)
-            for item in coordinates
-        ]
+        return [cls._swap_coordinate_axes(item) for item in coordinates]

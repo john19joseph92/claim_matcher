@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 @dataclass(slots=True, frozen=True)
 class Address:
-    """ Model format """
+    """Model format"""
 
     address_id: int
     full_address: str
@@ -16,7 +16,7 @@ class Address:
 
 @dataclass(slots=True, frozen=True)
 class AddressSuggestion:
-    """ Response format """
+    """Response format"""
 
     address_id: int
     full_address: str

@@ -7,12 +7,10 @@ from domain.models import (
 
 
 class AddressRepository:
-
     def __init__(
         self,
         connection: Connection,
     ) -> None:
-
         self._connection = connection
 
     @staticmethod
@@ -24,9 +22,7 @@ class AddressRepository:
             full_address=row["full_address"],
             suburb=row["suburb_locality"],
             city=row["town_city"],
-            territorial_authority=row[
-                "territorial_authority"
-            ],
+            territorial_authority=row["territorial_authority"],
             latitude=row["latitude"],
             longitude=row["longitude"],
         )
@@ -35,7 +31,6 @@ class AddressRepository:
         self,
         address_id: int,
     ) -> Address | None:
-
         cursor = self._connection.execute(
             """
             SELECT *
@@ -102,7 +97,7 @@ class AddressRepository:
         query: str,
         limit: int = 10,
     ) -> list[AddressSuggestion]:
-        """ Fallback to avoid exception when special chars occur """
+        """Fallback to avoid exception when special chars occur"""
 
         cursor = self._connection.execute(
             """
@@ -132,7 +127,6 @@ class AddressRepository:
         self,
         address_id: int,
     ) -> bool:
-
         cursor = self._connection.execute(
             """
             SELECT 1

@@ -5,12 +5,10 @@ from utils.geo import haversine_distance
 
 
 class RepairerService:
-
     def __init__(
         self,
         repository: RepairerRepository,
     ):
-
         self._repository = repository
 
     def calculate_distance(
@@ -33,9 +31,7 @@ class RepairerService:
     ):
         return [
             repairer
-            for repairer in self._repository.get_by_zone(
-                zone_id
-            )
+            for repairer in self._repository.get_by_zone(zone_id)
             if repairer.status == RepairerStatus.ACTIVE
         ]
 
@@ -46,9 +42,7 @@ class RepairerService:
         longitude: float,
     ) -> list[RankedRepairer]:
         ranked = []
-        repairers = self.get_eligible_repairers(
-            zone_id
-        )
+        repairers = self.get_eligible_repairers(zone_id)
         for repairer in repairers:
             distance = self.calculate_distance(
                 latitude,

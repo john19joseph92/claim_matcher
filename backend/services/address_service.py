@@ -8,21 +8,17 @@ from domain.models import (
 
 
 class AddressService:
-
     def __init__(
         self,
         repository: AddressRepository,
     ) -> None:
-
         self._repository = repository
 
     @staticmethod
     def _normalize_query(
         query: str,
     ) -> str:
-        return " ".join(
-            query.strip().split()
-        )
+        return " ".join(query.strip().split())
 
     def autocomplete(
         self,
@@ -48,23 +44,15 @@ class AddressService:
         self,
         address_id: int,
     ) -> Address | None:
-
-        return self._repository.find_by_id(
-            address_id
-        )
+        return self._repository.find_by_id(address_id)
 
     def get_exact_address(
         self,
         address: str,
     ) -> Address | None:
+        address = self._normalize_query(address)
 
-        address = self._normalize_query(
-            address
-        )
-
-        return self._repository.find_exact(
-            address
-        )
+        return self._repository.find_exact(address)
 
     def search_exact(
         self,
@@ -87,19 +75,14 @@ class AddressService:
         self,
         address_id: int,
     ) -> bool:
-
-        return self._repository.exists(
-            address_id
-        )
+        return self._repository.exists(address_id)
 
     def get_coordinates(
         self,
         address_id: int,
     ) -> tuple[float, float] | None:
-        """ Get coordinates of address """
-        address = self.get_address(
-            address_id
-        )
+        """Get coordinates of address"""
+        address = self.get_address(address_id)
         if address is None:
             return None
 

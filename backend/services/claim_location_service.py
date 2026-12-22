@@ -17,7 +17,6 @@ from services.repairer_service import RepairerService
 
 
 class ClaimLocationService:
-
     def __init__(
         self,
         address_service: AddressService,
@@ -33,11 +32,7 @@ class ClaimLocationService:
         address: str,
     ) -> LocateResponse:
         request_id = str(uuid.uuid4())
-        address_result = (
-            self.address_service.search_exact(
-                address
-            )
-        )
+        address_result = self.address_service.search_exact(address)
 
         if address_result is None:
             return self._address_not_found_response(
@@ -50,11 +45,9 @@ class ClaimLocationService:
             address_result.longitude,
         )
 
-        zone_result = (
-            self.zone_service.find_zone(
-                latitude=location[0],
-                longitude=location[1],
-            )
+        zone_result = self.zone_service.find_zone(
+            latitude=location[0],
+            longitude=location[1],
         )
 
         return self._build_response(
@@ -73,13 +66,10 @@ class ClaimLocationService:
     ):
         repairers = []
         if zone_status == "MATCHED":
-            ranked = (
-                self.repairer_service
-                .recommend_repairers(
-                    zone_id=zone.zone_id,
-                    latitude=address_result.latitude,
-                    longitude=address_result.longitude,
-                )
+            ranked = self.repairer_service.recommend_repairers(
+                zone_id=zone.zone_id,
+                latitude=address_result.latitude,
+                longitude=address_result.longitude,
             )
 
             repairers = [
@@ -115,14 +105,10 @@ class ClaimLocationService:
         zone,
     ):
         if status == "OUTSIDE":
-            return ZoneResponse(
-                status=ZoneStatus.OUTSIDE
-            )
+            return ZoneResponse(status=ZoneStatus.OUTSIDE)
 
         if status == "MANUAL_REFERRAL" or zone is None:
-            return ZoneResponse(
-                status=ZoneStatus.MANUAL_REFERRAL
-            )
+            return ZoneResponse(status=ZoneStatus.MANUAL_REFERRAL)
 
         return ZoneResponse(
             status=ZoneStatus.MATCHED,
@@ -146,9 +132,7 @@ class ClaimLocationService:
                 lat=0,
                 lon=0,
             ),
-            zone=ZoneResponse(
-                status=ZoneStatus.MANUAL_REFERRAL
-            ),
+            zone=ZoneResponse(status=ZoneStatus.MANUAL_REFERRAL),
             repairers=[],
         )
 
@@ -168,8 +152,6 @@ class ClaimLocationService:
                 lat=address_result.latitude,
                 lon=address_result.longitude,
             ),
-            zone=ZoneResponse(
-                status=ZoneStatus.MANUAL_REFERRAL
-            ),
+            zone=ZoneResponse(status=ZoneStatus.MANUAL_REFERRAL),
             repairers=[],
         )
